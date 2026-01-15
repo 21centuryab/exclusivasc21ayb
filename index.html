@@ -1,0 +1,184 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>C21 A&B - Leads</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#252526">
+
+    <style>
+        body { 
+            background-color: #e6e7e8; 
+            font-family: 'Segoe UI', sans-serif; 
+            margin: 0; 
+            padding: 20px;
+            color: #252526;
+        }
+
+        .container { max-width: 450px; margin: auto; }
+
+        /* El recuadro C21 que sustituye al logo de imagen */
+        .header { display: flex; flex-direction: column; align-items: center; margin-bottom: 25px; }
+        
+        .logo-text-box {
+            background-color: #252526;
+            color: #b99861;
+            padding: 10px 25px;
+            font-weight: bold;
+            font-size: 28px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .title-group { text-align: center; }
+        .title-group h1 { margin: 0; font-size: 18px; text-transform: uppercase; }
+        .title-group p { margin: 5px 0 0; font-size: 12px; color: #666; }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #888; text-transform: uppercase; }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            background-color: #fcfcfc;
+            outline: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #252526;
+            color: #b99861;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .lead-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #b99861;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+            margin-top: 30px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo-text-box">C21</div>
+        <div class="title-group">
+            <h1>REGISTRO DE EXCLUSIVAS</h1>
+            <p>Herramienta oficial C21 A&B</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="form-group">
+            <label>Asesor</label>
+            <input type="text" id="asesor" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+            <label>Propiedad</label>
+            <input type="text" id="propiedad" placeholder="Nombre o ID">
+        </div>
+        <div class="form-group">
+            <label>Operación</label>
+            <select id="operacion">
+                <option value="VENTA">VENTA</option>
+                <option value="RENTA">RENTA</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="fecha">
+        </div>
+        <button class="btn-submit" onclick="guardar()">Guardar Exclusiva</button>
+    </div>
+
+    <div id="lista"></div>
+
+    <div class="footer">
+        Inmobiliaria en La Paz B.C.S. Oficina perteneciente a franquicia Century 21<br>
+        <strong>*Cada oficina es de propiedad y operación independiente</strong>
+    </div>
+</div>
+
+<script>
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function guardar() {
+        const asesor = document.getElementById('asesor').value;
+        const propiedad = document.getElementById('propiedad').value;
+        const operacion = document.getElementById('operacion').value;
+        const fecha = document.getElementById('fecha').value;
+
+        if(!asesor || !propiedad) return alert("Completa los campos");
+
+        // --- ENLACE GOOGLE FORMS ---
+        const FORM_URL = "https://docs.google.com/forms/d/e/TU_ID_AQUÍ/formResponse";
+        const formData = new FormData();
+        formData.append("entry.11111", asesor); 
+        formData.append("entry.22222", propiedad);
+        formData.append("entry.33333", operacion);
+        formData.append("entry.44444", fecha);
+
+        fetch(FORM_URL, { method: "POST", mode: "no-cors", body: formData });
+
+        // Guardado Local
+        const datos = { id: Date.now(), asesor, propiedad, operacion, fecha };
+        let leads = JSON.parse(localStorage.getItem('c21_data')) || [];
+        leads.unshift(datos);
+        localStorage.setItem('c21_data', JSON.stringify(leads));
+
+        document.getElementById('asesor').value = '';
+        document.getElementById('propiedad').value = '';
+        render();
+        alert("Enviado correctamente");
+    }
+
+    function render() {
+        const lista = document.getElementById('lista');
+        const leads = JSON.parse(localStorage.getItem('c21_data')) || [];
+        lista.innerHTML = leads.slice(0, 5).map(l => `
+            <div class="lead-item">
+                <div><strong>${l.propiedad}</strong><br><small>${l.asesor}</small></div>
+                <div style="text-align:right"><strong>${l.operacion}</strong><br><small>${l.fecha}</small></div>
+            </div>
+        `).join('');
+    }
+    render();
+</script>
+</body>
+</html>
